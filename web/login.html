@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户登录</title>
+    <style>
+        .box { width: 350px; margin: 100px auto; }
+        .item { margin: 15px 0; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; font-size:16px; }
+        button { width:100%; padding:10px; background:#007bff; color:#fff; border:none; cursor:pointer; font-size:16px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2 align="center">系统登录</h2>
+        <div class="item">
+            <input type="text" id="username" placeholder="输入用户名">
+        </div>
+        <div class="item">
+            <input type="password" id="password" placeholder="输入密码">
+        </div>
+        <div class="item">
+            <button onclick="login()">登录</button>
+        </div>
+        <div id="msg" style="color:red;text-align:center"></div>
+    </div>
+
+    <script>
+        const baseUrl = "http://localhost:3000/api/user";
+        const msgDom = document.getElementById("msg");
+
+        async function login() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            if(!username || !password) {
+                msgDom.innerText = "用户名密码不能为空";
+                return;
+            }
+            const res = await fetch(`${baseUrl}/login`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if(data.code !== 200) {
+                msgDom.innerText = data.msg;
+                return;
+            }
+            // 保存登录凭证，跳转到用户列表页
+            localStorage.setItem("token", data.data.token);
+            window.location.href = "list.html";
+        }
+    </script>
+</body>
+</html>

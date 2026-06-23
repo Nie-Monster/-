@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户管理后台</title>
+    <style>
+        table { width: 80%; margin: 30px auto; border-collapse: collapse; }
+        td,th { border:1px solid #999; padding:10px; text-align:center; }
+        .wrap { width:80%; margin:0 auto; }
+        button { padding:6px 12px; cursor:pointer; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h2 align="center">用户列表管理</h2>
+        <button onclick="logout()">退出登录</button>
+        <table>
+            <thead>
+                <tr>
+                    <th>用户ID</th>
+                    <th>用户名</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const baseUrl = "http://localhost:3000/api/user";
+        const token = localStorage.getItem("token");
+        // 未登录自动跳回登录页
+        if(!token) window.location.href = "login.html";
+
+        // 加载用户列表
+        async function loadUserList() {
+            const res = await fetch(`${baseUrl}/list?page=1&size=20`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            const data = await res.json();
+            if(data.code !== 200) {
+                alert(data.msg);
+                logout();
+                return;
+            }
+            const tbody = document.getElementById("tableBody");
+            tbody.innerHTML = "";
+            data.data.list.forEach(item => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>${item.id}</td><td>${item.username}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem("token");
+            window.location.href = "login.html";
+        }
+
+        // 页面打开自动加载数据
+        loadUserList();
+    </script>
+</body>
+</html>
